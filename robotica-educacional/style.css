@@ -2453,6 +2453,36 @@ button:focus-visible {
 }
 
 
+.bloco-codigo {
+  position: relative;
+  padding-top: 44px;
+}
+
+.btn-copiar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 6px 12px;
+  background: #374151;
+  color: white;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.btn-copiar:hover {
+  background: #4b5563;
+}
+
+.btn-copiar:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+
+
 /* =====================================================
-   FIM DO CSS REFATORADO
+   FIM DO CSS
 ===================================================== */

@@ -2644,6 +2644,107 @@ function showError(message) {
     `;
 }
 
+
+
+function copiarTextoAlternativo(texto) {
+  const campo = document.createElement("textarea");
+
+  campo.value = texto;
+  campo.setAttribute("readonly", "");
+  campo.style.position = "fixed";
+  campo.style.top = "0";
+  campo.style.left = "0";
+  campo.style.opacity = "0";
+
+  document.body.appendChild(campo);
+
+  campo.focus();
+  campo.select();
+  campo.setSelectionRange(0, campo.value.length);
+
+  let sucesso = false;
+
+  try {
+    sucesso = document.execCommand("copy");
+  } finally {
+    campo.remove();
+  }
+
+  if (!sucesso) {
+    throw new Error("Não foi possível copiar o código.");
+  }
+}
+
+async function copiarCodigo(texto) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return;
+    } catch (erro) {
+      console.warn("Clipboard API indisponível:", erro);
+    }
+  }
+
+  copiarTextoAlternativo(texto);
+}
+
+function adicionarBotoesCopiar() {
+  document.querySelectorAll("pre > code").forEach((code) => {
+    const pre = code.parentElement;
+
+    if (pre.querySelector(".btn-copiar")) return;
+
+    pre.classList.add("bloco-codigo");
+
+    const botao = document.createElement("button");
+
+    botao.type = "button";
+    botao.className = "btn-copiar";
+    botao.textContent = "Copiar";
+    botao.setAttribute("aria-label", "Copiar código");
+
+    botao.addEventListener("click", async (evento) => {
+      evento.preventDefault();
+      evento.stopPropagation();
+
+      try {
+        await copiarCodigo(code.textContent);
+
+        botao.textContent = "✓ Copiado!";
+      } catch (erro) {
+        console.error("Erro ao copiar:", erro);
+        botao.textContent = "Erro ao copiar";
+      }
+
+      setTimeout(() => {
+        botao.textContent = "Copiar";
+      }, 2000);
+    });
+
+    pre.appendChild(botao);
+  });
+}
+
+function iniciarBotoesCopiar() {
+  adicionarBotoesCopiar();
+
+  const observer = new MutationObserver(() => {
+    adicionarBotoesCopiar();
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", iniciarBotoesCopiar);
+} else {
+  iniciarBotoesCopiar();
+}
+
+
 // ==========================================================
 // FIM DO SCRIPT
 // ==========================================================
